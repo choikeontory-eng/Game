@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>류난은행 · Liunan Bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/quiple/galmuri/dist/Galmuri11.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/quiple/galmuri/dist/Galmuri14.css" rel="stylesheet">
+<style>
+:root{
+  /* Galmuri renders crisply ONLY at its native grid:
+     Galmuri14 -> 14/28/42 (body), Galmuri11 -> 11/22/33/44 (heads & captions) */
+  --pix:"Galmuri14","DungGeunMo","Apple SD Gothic Neo",monospace;
+  --head:"Galmuri11","Galmuri14",monospace;
+  --pen:"Press Start 2P","Galmuri11",monospace;
+  --ink:#241b33;--cream:#f6ecd2;--cream-2:#ead9b3;--muted:#7b6e8c;
+  --up:#3fa54a;--up-d:#2c7a37;--down:#e0503a;--blue:#4a7fd0;
+  --gold:#ffcb3d;--gold-2:#ffda6b;--gold-deep:#d89a22;
+  --vault:#2c2140;--vault-2:#1f1730;--shadow:#1a1326;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:var(--pix);font-size:14px;color:var(--ink);line-height:1.55;background:#161531;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:-2;
+  background:linear-gradient(180deg,#141233 0 13%,#211a45 13% 26%,#382a5e 26% 39%,#5a3a6f 39% 52%,#8a4f74 52% 64%,#ba6c71 64% 75%,#de9272 75% 86%,#f2c389 86% 100%)}
+#bg svg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#bg::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px);opacity:.45;mix-blend-mode:multiply}
+
+#app{max-width:460px;margin:0 auto;min-height:100vh;position:relative;padding:0 14px 40px}
+.screen{display:none;animation:fade .3s steps(4)}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+.num{font-variant-numeric:tabular-nums}
+.gold-text{color:var(--gold-2);text-shadow:2px 2px 0 var(--shadow)}
+
+.btn{appearance:none;cursor:pointer;font-family:var(--pix);font-size:14px;width:100%;
+  padding:13px 16px;color:#fff;background:var(--up);border:3px solid var(--ink);
+  box-shadow:5px 5px 0 var(--shadow);transition:transform .04s steps(2),box-shadow .04s steps(2);text-shadow:1px 1px 0 rgba(0,0,0,.35)}
+.btn:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--shadow)}
+.btn.dark{background:var(--cream);color:var(--ink);text-shadow:none}
+.btn.ghost{background:var(--cream-2);color:var(--ink);text-shadow:none}
+.btn.danger{background:var(--down)}
+.btn.gold{background:var(--gold);color:var(--ink);text-shadow:none}
+.btn.sm{padding:10px 10px;box-shadow:3px 3px 0 var(--shadow);width:auto}
+.btn.sm:active{transform:translate(3px,3px)}
+.btn:disabled{filter:grayscale(.7) brightness(.85)}
+
+/* START */
+#start{padding-top:9vh;text-align:center}
+.coin{width:96px;height:96px;margin:0 auto 18px;border:4px solid var(--ink);border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,var(--gold-2) 0 38%,var(--gold) 38% 70%,var(--gold-deep) 70%);
+  box-shadow:6px 6px 0 var(--shadow),inset 0 0 0 4px rgba(255,255,255,.18);
+  display:grid;place-items:center;font-family:var(--head);font-size:44px;color:var(--ink);animation:bob 2.4s steps(6) infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#start .title{font-family:var(--head);font-size:44px;margin:6px 0 6px;color:var(--cream);text-shadow:3px 3px 0 var(--shadow),5px 5px 0 rgba(0,0,0,.25)}
+#start .sub{font-family:var(--pen);font-size:8px;color:var(--gold-2);text-shadow:2px 2px 0 var(--shadow);margin-bottom:22px}
+#start .tag{display:inline-block;font-family:var(--pix);font-size:14px;background:var(--cream);color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:11px 15px;margin-bottom:26px}
+#start .btn{max-width:300px;margin:0 auto;font-family:var(--head);font-size:22px}
+#start .foot{margin-top:16px;font-family:var(--head);font-size:11px;color:var(--cream);opacity:.85;text-shadow:1px 1px 0 var(--shadow)}
+
+/* GAME shell */
+.topbar{position:sticky;top:0;z-index:40;padding:12px 0 8px;background:linear-gradient(180deg,#161531 62%,transparent)}
+.tb-row{display:flex;justify-content:space-between;align-items:center}
+.tb-row .brand{font-family:var(--head);font-size:22px;color:var(--cream);text-shadow:2px 2px 0 var(--shadow)}
+.tb-row .brand small{display:block;font-family:var(--pen);font-size:8px;color:var(--gold-2)}
+.yearwrap .yr{font-family:var(--pix);font-size:14px;color:var(--cream);text-shadow:2px 2px 0 var(--shadow)}
+.yearwrap .yr b{font-family:var(--head);color:var(--gold);font-size:22px}
+.prog{height:12px;border:3px solid var(--ink);background:#0f0b1c;margin-top:7px;box-shadow:3px 3px 0 var(--shadow);padding:1px}
+.prog>i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--up) 0 6px,var(--up-d) 6px 8px);transition:width .3s steps(6)}
+
+.networth{margin-top:12px;background:var(--vault);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--shadow);padding:14px 16px;color:var(--cream)}
+.networth .lab{font-family:var(--pen);font-size:8px;color:var(--gold-2)}
+.networth .big{font-family:var(--head);font-size:33px;line-height:1.1;margin-top:8px;color:var(--gold-2);text-shadow:2px 2px 0 var(--shadow)}
+.networth .big .y{font-size:22px;margin-right:1px}
+.networth .breakdown{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.networth .breakdown span{font-family:var(--head);font-size:11px;background:var(--vault-2);border:2px solid #3a2c52;padding:6px 8px;color:#cdbfe0}
+.networth .breakdown b{color:var(--gold-2)}
+
+.deeds{display:flex;gap:8px;margin-top:11px;align-items:stretch}
+.deeds .btn.sm{flex:1}
+.deeds .meter{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;
+  background:var(--cream);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--shadow);padding:6px 9px;min-width:98px}
+.deeds .meter span{font-family:var(--head);font-size:11px;color:var(--muted)}
+.deeds .meter b{font-family:var(--pix);color:#d65a9a;font-size:14px}
+
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.act{background:var(--cream);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:12px;cursor:pointer;transition:transform .04s steps(2),box-shadow .04s steps(2)}
+.act:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--shadow)}
+.act .ic{font-size:26px;line-height:1}
+.act .t{font-family:var(--pix);font-size:14px;margin-top:8px;color:var(--ink)}
+.act .d{font-family:var(--head);font-size:11px;color:var(--muted);margin-top:3px}
+.advance{margin-top:13px}
+.advance .btn{font-family:var(--head);font-size:22px;background:var(--gold);color:var(--ink);text-shadow:none}
+
+.holdwrap{margin-top:14px}
+.holdwrap h4{font-family:var(--pen);font-size:8px;color:var(--cream);text-shadow:1px 1px 0 var(--shadow);margin:0 0 9px}
+.hold{display:flex;justify-content:space-between;align-items:center;padding:10px 11px;background:var(--cream);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--shadow);margin-bottom:8px}
+.hold .l{display:flex;align-items:center;gap:9px}
+.hold .l .e{font-size:20px}
+.hold .l b{font-family:var(--pix);font-size:14px;color:var(--ink)}
+.hold .l small{font-family:var(--head);color:var(--muted);font-size:11px;display:block}
+.hold .v b{font-family:var(--pix);font-size:14px;color:var(--up-d)}
+.hold .v{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.hold .v .btn.sm{padding:7px 14px;font-family:var(--head);font-size:11px;box-shadow:2px 2px 0 var(--shadow)}
+.hold .v .btn.sm:active{transform:translate(2px,2px);box-shadow:0 0 0}
+.hold .l.clickable{cursor:pointer}
+.empty{font-family:var(--pix);color:var(--cream);font-size:14px;text-align:center;padding:13px;background:rgba(255,255,255,.06);border:3px dashed rgba(246,236,210,.4)}
+
+#macroBanner{display:none;margin-top:11px;background:#f3d9a0;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:10px 12px;align-items:center;gap:10px}
+#macroBanner.show{display:flex}
+#macroBanner .e{font-size:24px}
+#macroBanner .tx{font-family:var(--pix);font-size:14px;line-height:1.4;color:var(--ink)}
+#macroBanner .tx b{display:block}
+#macroBanner .tx small{font-family:var(--head);color:#7a5a2a;font-size:11px}
+
+#easterBtn{display:none;position:fixed;top:12px;right:calc(50% - 220px);z-index:60;font-family:var(--head);
+  font-size:11px;padding:6px 8px;border:2px solid var(--ink);background:var(--cream);color:var(--ink);box-shadow:2px 2px 0 var(--shadow);cursor:pointer}
+@media(max-width:472px){#easterBtn{right:10px}}
+#easterBtn.show{display:block}
+
+/* MODALS */
+.modal{position:fixed;inset:0;z-index:200;display:none;align-items:flex-end;justify-content:center}
+.modal.show{display:flex}
+.modal .scrim{position:absolute;inset:0;background:rgba(20,14,32,.72)}
+.sheet{position:relative;width:100%;max-width:460px;max-height:88vh;overflow-y:auto;background:var(--cream);border:4px solid var(--ink);border-bottom:none;padding:18px 14px 26px;animation:slideup .2s steps(4)}
+@keyframes slideup{from{transform:translateY(60px)}to{transform:none}}
+.sheet .grab{width:46px;height:6px;background:var(--ink);margin:0 auto 14px}
+.sheet h3{font-family:var(--head);font-size:22px;margin:0 0 6px;color:var(--ink)}
+.sheet .hint{font-family:var(--head);color:var(--muted);font-size:11px;line-height:1.5;margin:0 0 15px}
+
+.stockcard{background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--shadow);padding:11px;margin-bottom:10px;cursor:pointer;transition:transform .04s steps(2)}
+.stockcard:active{transform:translate(2px,2px)}
+.stockcard.sel{background:#fff7df;box-shadow:3px 3px 0 var(--gold-deep);border-color:var(--gold-deep)}
+.stockcard .top{display:flex;justify-content:space-between;align-items:center}
+.stockcard .nm{display:flex;align-items:center;gap:8px}
+.stockcard .nm .e{font-size:20px}
+.stockcard .nm b{font-family:var(--pix);font-size:14px;color:var(--ink)}
+.stockcard .nm small{display:block;font-family:var(--head);color:var(--muted);font-size:11px}
+.stockcard .pr{text-align:right}
+.stockcard .pr .p{font-family:var(--pix);font-size:14px;color:var(--ink)}
+.stockcard .pr .c{font-family:var(--head);font-size:11px}
+.spark{margin-top:8px;width:100%;height:40px;display:block;background:#fbf6e8;border:2px solid #d9cba6}
+.up{color:var(--up-d)} .down{color:var(--down)}
+.tradebar{display:flex;gap:8px;margin-top:12px}
+.tradebar input{flex:1;min-width:0;background:#fff;border:3px solid var(--ink);color:var(--ink);padding:11px;font-family:var(--pix);font-size:14px;font-variant-numeric:tabular-nums}
+.quickrow{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.chip{flex:1;min-width:58px;text-align:center;font-family:var(--head);font-size:11px;border:3px solid var(--ink);box-shadow:2px 2px 0 var(--shadow);padding:9px 5px;cursor:pointer;background:var(--cream-2);color:var(--ink)}
+.chip:active{transform:translate(2px,2px);box-shadow:0 0 0}
+
+.housecard{display:flex;justify-content:space-between;align-items:center;background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--shadow);padding:11px;margin-bottom:9px}
+.housecard .l{display:flex;gap:10px;align-items:center}
+.housecard .l .e{font-size:24px}
+.housecard .l b{font-family:var(--pix);font-size:14px;color:var(--ink)}
+.housecard .l small{display:block;font-family:var(--head);color:var(--muted);font-size:11px}
+
+.copt{display:flex;justify-content:space-between;align-items:center;background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--shadow);padding:13px;margin-bottom:9px;cursor:pointer}
+.copt.sel{background:#fff7df;border-color:var(--gold-deep);box-shadow:3px 3px 0 var(--gold-deep)}
+.copt .l b{font-family:var(--pix);font-size:14px;color:var(--ink)}
+.copt .l small{display:block;font-family:var(--head);color:var(--muted);font-size:11px}
+.copt .r{font-family:var(--head);font-size:22px;color:var(--up-d)}
+
+#newsModal{align-items:center}
+#newsModal .sheet{border:4px solid var(--ink);border-bottom:4px solid var(--ink);max-width:420px;margin:auto;box-shadow:8px 8px 0 var(--shadow)}
+.news-photo{height:140px;display:grid;place-items:center;font-size:70px;margin-bottom:13px;background:repeating-linear-gradient(45deg,#e9d8b0 0 8px,#e2cfa2 8px 16px);border:3px solid var(--ink)}
+.news-flag{font-family:var(--pen);font-size:8px;color:#fff;background:var(--down);display:inline-block;padding:6px 8px;border:2px solid var(--ink)}
+#newsTitle{font-family:var(--head);font-size:22px;line-height:1.35;margin:10px 0 12px;color:var(--ink)}
+#newsBody{font-family:var(--pix);font-size:14px;color:#4a4056;line-height:1.7}
+#newsBody .src{display:block;margin-top:12px;font-family:var(--head);color:var(--muted);font-size:11px}
+
+/* SETTLE */
+#settle{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(18,12,30,.96);text-align:center;padding:22px}
+#settle.show{display:flex}
+#settle .yl{font-family:var(--pen);font-size:8px;color:var(--gold-2)}
+#settle .roll{font-family:var(--head);font-size:33px;margin:10px 0 6px;color:var(--gold-2);text-shadow:3px 3px 0 var(--shadow)}
+#settle .delta{font-family:var(--pix);font-size:14px;min-height:22px}
+#settle .lines{margin-top:18px;width:100%;max-width:340px}
+.sline{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:2px dotted rgba(255,255,255,.18);opacity:0;transform:translateY(6px);font-family:var(--pix);font-size:14px;color:#e7ddf5}
+.sline.in{animation:lineIn .2s steps(3) forwards}
+@keyframes lineIn{to{opacity:1;transform:none}}
+#settle .tap{margin-top:22px;font-family:var(--head);color:#b3a8c2;font-size:11px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.3}}
+#settle .nwchart{margin-top:16px;width:100%;max-width:360px;background:#1b142c;border:3px solid #3a2c52;image-rendering:pixelated}
+#settle .cont{margin-top:16px;width:100%;max-width:340px;display:none;font-family:var(--head);font-size:22px}
+
+/* ROULETTE */
+#roulette{text-align:center;padding-top:5vh}
+#roulette .kicker{font-family:var(--pen);font-size:8px;color:var(--gold-2);text-shadow:2px 2px 0 var(--shadow)}
+#roulette h2{font-family:var(--head);font-size:22px;margin:8px 0 8px;color:var(--cream);text-shadow:3px 3px 0 var(--shadow)}
+#roulette .hint{font-family:var(--pix);color:var(--cream);font-size:14px;margin-bottom:24px;text-shadow:1px 1px 0 var(--shadow)}
+.wheelwrap{position:relative;width:280px;height:280px;margin:0 auto 24px}
+.wheelwrap .ptr{position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:5;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:28px solid var(--cream);filter:drop-shadow(2px 2px 0 var(--shadow))}
+#wheel{width:280px;height:280px;border:5px solid var(--ink);border-radius:50%;box-shadow:6px 6px 0 var(--shadow);background:#1b142c;transition:transform 5.2s cubic-bezier(.12,.78,.18,1)}
+.wheelwrap .hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:var(--gold);border:4px solid var(--ink);z-index:4;display:grid;place-items:center;font-family:var(--head);color:var(--ink);font-size:22px}
+#roulette .btn{max-width:300px;margin:0 auto;font-family:var(--head);font-size:22px}
+
+/* ENDING */
+#ending{text-align:center;padding-top:5vh}
+.endbadge{font-size:66px;line-height:1;margin-bottom:8px;filter:drop-shadow(4px 4px 0 var(--shadow))}
+#endTitle{font-family:var(--head);font-size:22px;margin:2px 0 8px;color:var(--cream);text-shadow:3px 3px 0 var(--shadow)}
+#endGrade{font-family:var(--pen);font-size:8px;color:var(--gold-2);text-shadow:2px 2px 0 var(--shadow);margin-bottom:15px}
+#endNarr{font-family:var(--pix);color:var(--cream);font-size:14px;line-height:1.7;max-width:380px;margin:0 auto 16px;text-shadow:1px 1px 0 var(--shadow);background:rgba(20,14,32,.35);padding:13px;border:3px solid rgba(246,236,210,.25)}
+.endfinal{background:var(--vault);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);padding:16px;margin-bottom:15px;color:var(--cream)}
+.endfinal .lab{font-family:var(--pen);font-size:8px;color:var(--gold-2)}
+.endfinal .big{font-family:var(--head);font-size:33px;margin-top:8px;color:var(--gold-2);text-shadow:2px 2px 0 var(--shadow)}
+.endfinal .cmp{font-family:var(--head);font-size:11px;color:#cdbfe0;margin-top:10px;line-height:1.5}
+.collection{background:var(--cream);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);padding:14px;margin-bottom:15px}
+.collection h4{font-family:var(--pen);font-size:8px;color:var(--muted);margin:0 0 11px}
+.yard{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:flex-end;min-height:60px;background:repeating-linear-gradient(90deg,#cde2a0 0 10px,#c2da92 10px 20px);border:3px solid var(--ink);padding:14px 8px 8px}
+.yard .it{font-size:34px;animation:pop .3s steps(4) backwards}
+.yard .it:nth-child(2){animation-delay:.08s}.yard .it:nth-child(3){animation-delay:.16s}.yard .it:nth-child(4){animation-delay:.24s}
+.yard .none{font-family:var(--pix);font-size:14px;color:#5a6a3a}
+.calc-cta{display:block;text-decoration:none;text-align:center;padding:15px;margin-bottom:11px;color:var(--ink);font-family:var(--head);font-size:22px;background:var(--gold);border:4px solid var(--ink);box-shadow:5px 5px 0 var(--shadow);animation:cta 1s steps(2) infinite}
+.calc-cta small{display:block;font-family:var(--head);font-size:11px;color:#5a4410;margin-top:6px}
+@keyframes cta{50%{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--shadow)}}
+#ending .btn{max-width:300px;margin:0 auto}
+
+/* EASTER */
+#easter{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;background:rgba(15,10,26,.85)}
+#easter.show{display:flex}
+#easter .msg{font-family:var(--head);font-size:22px;color:var(--gold-2);text-align:center;z-index:2;text-shadow:3px 3px 0 var(--shadow)}
+#easter .shadow{position:absolute;bottom:26%;left:-120px;font-size:54px;filter:brightness(0);animation:walk 4.6s steps(40) forwards}
+@keyframes walk{to{left:112%}}
+
+/* TOAST */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:500;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none}
+.toast{font-family:var(--pix);background:var(--ink);color:var(--cream);padding:11px 15px;border:3px solid var(--cream);box-shadow:3px 3px 0 var(--shadow);font-size:14px;animation:tin .15s steps(3),tout .2s 2.1s steps(3) forwards}
+@keyframes tin{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes tout{to{opacity:0}}
+
+/* ---- v3 additions (개선안 2~9) ---- */
+.modes{display:flex;flex-direction:column;gap:10px;max-width:320px;margin:0 auto}
+.modes .btn{font-family:var(--head);font-size:18px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.modes .btn small{font-family:var(--pix);font-size:11px;opacity:.85;text-shadow:none}
+.modes .btn.dark small{color:var(--muted)}
+
+#tutorBar{display:none;margin-top:13px;background:#f3d9a0;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:11px 13px;font-family:var(--pix);font-size:14px;line-height:1.45;color:var(--ink)}
+#tutorBar small{font-family:var(--head);font-size:11px;color:#6b4f1a;display:inline-block;margin-top:4px;line-height:1.5}
+.act.tut{padding:16px 12px}
+.act.tut .ic{font-size:30px}
+
+.calcChip{display:block;width:100%;margin-top:11px;cursor:pointer;font-family:var(--head);font-size:11px;
+  color:var(--gold-2);background:rgba(44,33,64,.85);border:2px dashed var(--gold-deep);box-shadow:3px 3px 0 var(--shadow);padding:9px 10px;text-align:center}
+.calcChip:active{transform:translate(3px,3px);box-shadow:0 0 0}
+
+#seFlash{position:absolute;inset:0;pointer-events:none;opacity:0;background:rgba(63,165,74,.3)}
+#seFlash.go{animation:seflash .5s steps(4) forwards}
+@keyframes seflash{0%{opacity:.9}100%{opacity:0}}
+#settle .delta.big{font-family:var(--head);font-size:22px}
+.sline.hl{border-bottom:none;background:rgba(255,203,61,.12);border:2px solid var(--gold-deep);padding:9px 8px;margin-top:6px}
+.sline.hl .src{color:var(--gold-2)}
+.goldnum{color:var(--gold-2);text-shadow:1px 1px 0 var(--shadow)}
+
+.endlearn{background:var(--cream);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--shadow);padding:13px;margin-bottom:15px;font-family:var(--pix);font-size:14px;line-height:1.6;color:var(--ink)}
+.endlearn b{color:var(--up-d)}
+.endlearn .lesson{display:block;margin-top:8px;font-family:var(--head);font-size:11px;line-height:1.6;color:#6a4fae}
+.pubcalc{display:block;text-align:center;font-family:var(--head);font-size:11px;color:var(--cream);opacity:.8;text-decoration:underline;text-shadow:1px 1px 0 var(--shadow);margin:-4px 0 14px}
+.endtier{font-family:var(--head);font-size:11px;color:var(--cream);background:rgba(20,14,32,.5);border:2px solid rgba(246,236,210,.25);box-shadow:3px 3px 0 var(--shadow);padding:9px 11px;margin:0 auto 16px;max-width:320px}
+.endtier b{color:var(--gold-2)}
+.secretrib{display:block;font-family:var(--head);font-size:11px;color:var(--gold-2);background:rgba(255,203,61,.14);border:2px solid var(--gold-deep);padding:7px 9px;margin-bottom:9px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="bg">
+<svg viewBox="0 0 160 284" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+  <g fill="#fff">
+    <rect x="12" y="18" width="2" height="2"/><rect x="34" y="10" width="2" height="2"/><rect x="58" y="26" width="1" height="1"/>
+    <rect x="74" y="14" width="2" height="2"/><rect x="96" y="22" width="1" height="1"/><rect x="112" y="12" width="2" height="2"/>
+    <rect x="146" y="20" width="1" height="1"/><rect x="22" y="40" width="1" height="1"/><rect x="50" y="46" width="2" height="2"/>
+    <rect x="88" y="40" width="1" height="1"/><rect x="120" y="44" width="2" height="2"/><rect x="144" y="50" width="1" height="1"/>
+    <rect x="6" y="60" width="2" height="2"/><rect x="40" y="68" width="1" height="1"/><rect x="68" y="58" width="1" height="1"/>
+    <rect x="100" y="64" width="2" height="2"/><rect x="134" y="72" width="1" height="1"/>
+  </g>
+  <g><circle cx="128" cy="34" r="12" fill="#f6edc4"/>
+    <rect x="122" y="30" width="3" height="3" fill="#e4d49c"/><rect x="131" y="36" width="2" height="2" fill="#e4d49c"/><rect x="126" y="38" width="2" height="2" fill="#e4d49c"/></g>
+  <g fill="rgba(255,230,200,.5)">
+    <rect x="18" y="92" width="34" height="6"/><rect x="24" y="88" width="22" height="4"/>
+    <rect x="96" y="108" width="40" height="6"/><rect x="104" y="104" width="24" height="4"/></g>
+  <g>
+    <rect x="0" y="226" width="160" height="58" fill="#1b1330"/>
+    <rect x="2" y="206" width="20" height="78" fill="#241a3e"/><rect x="24" y="194" width="16" height="90" fill="#1d1535"/>
+    <rect x="42" y="214" width="22" height="70" fill="#281d44"/><rect x="66" y="180" width="18" height="104" fill="#211838"/>
+    <rect x="86" y="200" width="24" height="84" fill="#2a1f48"/><rect x="112" y="188" width="16" height="96" fill="#1d1535"/>
+    <rect x="130" y="210" width="28" height="74" fill="#251b40"/>
+    <g fill="#ffcb3d">
+      <rect x="7" y="212" width="3" height="3"/><rect x="14" y="212" width="3" height="3"/><rect x="7" y="222" width="3" height="3"/>
+      <rect x="29" y="200" width="3" height="3"/><rect x="34" y="210" width="3" height="3"/><rect x="29" y="220" width="3" height="3"/>
+      <rect x="48" y="220" width="3" height="3"/><rect x="56" y="220" width="3" height="3"/>
+      <rect x="71" y="186" width="3" height="3"/><rect x="77" y="196" width="3" height="3"/><rect x="71" y="206" width="3" height="3"/>
+      <rect x="92" y="206" width="3" height="3"/><rect x="100" y="206" width="3" height="3"/><rect x="92" y="216" width="3" height="3"/>
+      <rect x="117" y="194" width="3" height="3"/><rect x="122" y="204" width="3" height="3"/>
+      <rect x="137" y="216" width="3" height="3"/><rect x="146" y="216" width="3" height="3"/><rect x="137" y="226" width="3" height="3"/>
+    </g>
+  </g>
+</svg>
+</div>
+<div id="app">
+
+  <!-- ============ START ============ -->
+  <section id="start" class="screen active">
+    <div class="coin">¥</div>
+    <h1 class="title">류난은행</h1>
+    <div class="sub">LIUNAN BANK</div>
+    <div class="tag">¥10,000으로, 부자가 될 수 있을까?</div>
+    <div class="modes">
+      <button class="btn" onclick="startGame(10)">⚡ 퀵 플레이<small>10년 · 약 1분</small></button>
+      <button class="btn dark" onclick="startGame(30)">🏛️ 정식 플레이<small>30년 · 약 5분</small></button>
+    </div>
+    <p class="foot">예금·적금·주식·부동산을 굴려 자산을 키우세요</p>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="game" class="screen">
+    <div class="topbar">
+      <div class="tb-row">
+        <div class="brand">류난은행<small>LIUNAN BANK</small></div>
+        <div class="yearwrap"><div class="yr">YEAR <b id="yrNum">1</b> / <span id="yrMax">30</span></div></div>
+      </div>
+      <div class="prog"><i id="progBar"></i></div>
+    </div>
+
+    <div class="networth">
+      <div class="lab">NET WORTH · 순자산</div>
+      <div class="big"><span class="y">¥</span><span class="num" id="nwVal">10,000</span></div>
+      <div class="breakdown">
+        <span>현금 <b class="num" id="bdCash">¥10,000</b></span>
+        <span>투자 <b class="num" id="bdInvest">¥0</b></span>
+        <span>부동산 <b class="num" id="bdRE">¥0</b></span>
+      </div>
+    </div>
+
+    <div class="deeds" id="deedsBar">
+      <button class="btn dark sm" onclick="openGive('filial')">💝 효도하기</button>
+      <button class="btn dark sm" onclick="openGive('donation')">🤲 기부하기</button>
+      <div class="meter"><span>선행 누적</span><b class="num" id="deedTot">¥0</b></div>
+    </div>
+
+    <button class="calcChip" onclick="openCalc()">🧮 복리의 마법, 실제 계산기로 확인하기</button>
+
+    <div id="macroBanner"><span class="e" id="mbEmoji">🌍</span><div class="tx"><b id="mbTitle"></b><small id="mbSub"></small></div></div>
+
+    <div id="tutorBar"></div>
+    <div class="actions" id="actions"></div>
+
+    <div class="advance"><button class="btn" id="advBtn" onclick="advanceYear()">다음 해로 ▶</button></div>
+    <div class="holdwrap" id="holdWrap"></div>
+  </section>
+
+  <button id="easterBtn" onclick="triggerEaster()">🍼 포대기로 잡기</button>
+
+  <!-- ============ ROULETTE ============ -->
+  <section id="roulette" class="screen">
+    <div class="kicker">FINAL FORTUNE</div>
+    <h2>행운의 룰렛</h2>
+    <p class="hint">30년의 끝, 마지막 단 한 번의 회전.<br>당첨금은 최종 자산에 더해집니다.</p>
+    <div class="wheelwrap">
+      <div class="ptr"></div>
+      <svg id="wheel" viewBox="0 0 200 200"></svg>
+      <div class="hub">¥</div>
+    </div>
+    <button class="btn gold" id="spinBtn" onclick="spinWheel()">룰렛 돌리기 🎡</button>
+  </section>
+
+  <!-- ============ ENDING ============ -->
+  <section id="ending" class="screen">
+    <div class="endbadge" id="endBadge">🏆</div>
+    <div id="endTitle">결산</div>
+    <div id="endGrade"></div>
+    <div id="endTier" class="endtier"></div>
+    <div id="endNarr"></div>
+    <div class="endfinal">
+      <div class="lab">FINAL ASSETS · 최종 자산</div>
+      <div class="big"><span style="font-size:20px">¥</span><span class="num" id="endVal">0</span></div>
+      <div class="cmp" id="endCmp"></div>
+    </div>
+    <div class="endlearn" id="endLearn"></div>
+    <div class="collection">
+      <h4>YOUR ESTATE · 당신이 일군 것들</h4>
+      <div class="yard" id="endYard"></div>
+    </div>
+    <button class="btn gold" onclick="shareResult()">📷 결과 카드 저장 · 공유하기</button>
+    <a class="calc-cta" id="calcLink" href="https://host-html.com/p/0h8vep" target="_blank" rel="noopener">
+      🧮 복리의 마법, 직접 계산해보기
+      <small>👉 내 돈이 30년 뒤 얼마가 되는지 류난은행 계산기로 확인</small>
+    </a>
+    <a class="pubcalc" href="https://search.naver.com/search.naver?query=복리계산기" target="_blank" rel="noopener">공신력 있는 복리 계산기(네이버)로도 확인하기 →</a>
+    <button class="btn ghost" onclick="location.reload()">다시 시작 ↺</button>
+  </section>
+
+  <!-- ============ MODALS ============ -->
+  <div class="modal" id="stockModal"><div class="scrim" onclick="closeModal('stockModal')"></div>
+    <div class="sheet"><div class="grab"></div>
+      <h3>📈 증권 거래소</h3><p class="hint">차트를 보고 한 종목을 골라 한 번에 투자하세요. 보유 종목은 매도할 수 있습니다.</p>
+      <div id="stockList"></div><div id="stockTrade"></div>
+      <button class="btn dark" style="margin-top:10px" onclick="closeModal('stockModal')">닫기</button>
+    </div>
+  </div>
+
+  <div class="modal" id="houseModal"><div class="scrim" onclick="closeModal('houseModal')"></div>
+    <div class="sheet"><div class="grab"></div>
+      <h3>🏠 부동산 중개소</h3><p class="hint">매년 시세가 오르내리고 월세가 들어옵니다. 여러 채 보유 가능.</p>
+      <div id="houseList"></div>
+      <button class="btn dark" style="margin-top:10px" onclick="closeModal('houseModal')">닫기</button>
+    </div>
+  </div>
+
+  <div class="modal" id="compModal"><div class="scrim" onclick="closeModal('compModal')"></div>
+    <div class="sheet"><div class="grab"></div>
+      <h3>🏦 복리 적금</h3><p class="hint">약정 기간이 길수록 이자율이 높습니다. 만기까지 자동으로 굴러갑니다.</p>
+      <div class="copt" data-term="3"  onclick="selComp(this,3,0.06)"><div class="l"><b>3년 약정</b><small>안정적인 단기 운용</small></div><div class="r">6%</div></div>
+      <div class="copt" data-term="5"  onclick="selComp(this,5,0.09)"><div class="l"><b>5년 약정</b><small>균형 잡힌 중기 운용</small></div><div class="r">9%</div></div>
+      <div class="copt" data-term="10" onclick="selComp(this,10,0.13)"><div class="l"><b>10년 약정</b><small>복리의 마법, 장기 운용</small></div><div class="r">13%</div></div>
+      <button class="btn" id="compBtn" style="margin-top:12px" onclick="doCompound()">전액 가입 ▶</button>
+      <button class="btn dark" style="margin-top:8px" onclick="closeModal('compModal')">닫기</button>
+    </div>
+  </div>
+
+  <div class="modal" id="shopModal"><div class="scrim" onclick="closeModal('shopModal')"></div>
+    <div class="sheet"><div class="grab"></div>
+      <h3>🛍️ 상점</h3><p class="hint">번 돈으로 삶을 누리세요. 산 물건은 마지막 정원에 전시됩니다.</p>
+      <div id="shopList"></div>
+      <button class="btn dark" style="margin-top:10px" onclick="closeModal('shopModal')">닫기</button>
+    </div>
+  </div>
+
+  <div class="modal" id="giveModal"><div class="scrim" onclick="closeModal('giveModal')"></div>
+    <div class="sheet"><div class="grab"></div>
+      <h3 id="giveTitle">💝 효도하기</h3><p class="hint" id="giveHint">마음을 전하세요. 턴을 소모하지 않습니다.</p>
+      <div class="tradebar"><input id="giveAmt" type="number" inputmode="numeric" placeholder="금액 (¥)"></div>
+      <div class="quickrow">
+        <div class="chip" onclick="setGive(1000)">¥1,000</div><div class="chip" onclick="setGive(3000)">¥3,000</div>
+        <div class="chip" onclick="setGive(5000)">¥5,000</div><div class="chip" onclick="setGive(10000)">¥10,000</div>
+      </div>
+      <button class="btn" style="margin-top:12px" id="giveBtn" onclick="doGive()">전하기 ▶</button>
+      <button class="btn dark" style="margin-top:8px" onclick="closeModal('giveModal')">닫기</button>
+    </div>
+  </div>
+
+  <div class="modal" id="newsModal"><div class="scrim"></div>
+    <div class="sheet">
+      <span class="news-flag">긴급 속보 · BREAKING</span>
+      <div class="news-photo" id="newsPhoto">🌍</div>
+      <h3 id="newsTitle"></h3>
+      <div id="newsBody"></div>
+      <button class="btn" style="margin-top:16px" onclick="closeNews()">닫기 · 시장으로 돌아가기</button>
+    </div>
+  </div>
+
+  <!-- settlement -->
+  <div id="settle"><div id="seFlash"></div>
+    <div class="yl" id="seYear">YEAR 1 결산</div>
+    <div class="roll num" id="seRoll">¥0</div>
+    <div class="delta num" id="seDelta"></div>
+    <div class="lines" id="seLines"></div>
+    <svg class="nwchart" id="seChart" viewBox="0 0 360 90" style="display:none"></svg>
+    <div class="tap" id="seTap">화면을 탭하면 건너뛰기</div>
+    <button class="btn cont" id="seCont" onclick="finishSettle()">다음 해로 ▶</button>
+  </div>
+
+  <div id="easter"><div class="msg" id="easterMsg"></div></div>
+  <div id="toast"></div>
+</div>
+<script>
+
+/* ============================================================
+   六男銀行 · Liunan Bank — promo mini-game (v3)
+   Applied: improvements 2,3,4,5,6,7,8,9
+   ============================================================ */
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const rnd = (a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* CTA targets (개선안 9) */
+const CALC_URL = 'https://host-html.com/p/0h8vep';                       // 브랜드 계산기 (전환 목표)
+const CALC_PUBLIC = 'https://search.naver.com/search.naver?query=복리계산기'; // 신뢰 공공 계산기 (백업)
+
+const STOCK_DEFS = [
+  {key:'samsong',  name:'삼송',     emoji:'💾', sector:'반도체'},
+  {key:'dosibank', name:'도시뱅크', emoji:'🏦', sector:'금융'},
+  {key:'huridisk', name:'허리디스크',emoji:'💊', sector:'헬스케어'},
+  {key:'imazon',   name:'이마존',   emoji:'📦', sector:'소비재'},
+  {key:'metal',    name:'메탈',     emoji:'📱', sector:'통신'},
+];
+const HOUSE_DEFS = [
+  {name:'원룸',       emoji:'🏚️', price:4000,   rent:0.050},
+  {name:'빌라',       emoji:'🏘️', price:12000,  rent:0.048},
+  {name:'아파트',     emoji:'🏠', price:35000,  rent:0.045},
+  {name:'타운하우스', emoji:'🏡', price:90000,  rent:0.042},
+  {name:'고급주택',   emoji:'🏰', price:240000, rent:0.040},
+  {name:'펜트하우스', emoji:'🌆', price:500000, rent:0.038},
+];
+const SHOP_DEFS = [
+  {key:'bubble', name:'버블티',   emoji:'🧋', price:500},
+  {key:'earbuds',name:'이어폰',   emoji:'🎧', price:2000},
+  {key:'phone',  name:'스마트폰', emoji:'📱', price:6000},
+  {key:'moto',   name:'오토바이', emoji:'🏍️', price:8000},
+  {key:'car',    name:'소형차',   emoji:'🚗', price:12000},
+  {key:'suv',    name:'SUV',      emoji:'🚙', price:20000},
+  {key:'villa',  name:'별장',     emoji:'🏖️', price:70000},
+  {key:'yacht',  name:'요트',     emoji:'🛥️', price:150000},
+  {key:'jet',    name:'제트기',   emoji:'✈️', price:400000},
+  {key:'island', name:'개인 섬',  emoji:'🏝️', price:1000000},
+];
+const SECTORS = ['반도체','금융','헬스케어','소비재','통신','부동산'];
+const EVENTS = [
+  {e:'🦠',t:'전 세계 강타한 신종 팬데믹',b:{헬스케어:'up',통신:'up',반도체:'up',소비재:'down',부동산:'down'},
+    body:'정체불명의 호흡기 감염병이 대륙을 넘어 빠르게 확산되고 있습니다. 각국은 봉쇄령을 내렸고 거리는 텅 비었습니다. 사람들은 집 안에서 모든 것을 해결하기 시작했습니다.'},
+  {e:'🤖',t:'AI·반도체 기술 혁명 본격화',b:{반도체:'up',통신:'up',금융:'up',소비재:'down'},
+    body:'차세대 인공지능 모델이 산업 전반을 뒤흔들고 있습니다. 데이터센터 증설 경쟁이 불붙으며 첨단 칩 수요가 폭발적으로 늘고 있습니다.'},
+  {e:'⚔️',t:'주요 자원국 인근 전쟁 발발',b:{헬스케어:'up',금융:'up',부동산:'up',소비재:'down',통신:'down'},
+    body:'지정학적 긴장이 결국 무력 충돌로 번졌습니다. 안전자산으로 자금이 몰리고, 글로벌 공급망에는 깊은 균열이 생기고 있습니다.'},
+  {e:'🛢️',t:'국제 유가 폭등, 오일쇼크',b:{금융:'up',부동산:'up',반도체:'up',소비재:'down',통신:'down'},
+    body:'산유국들의 감산 합의로 유가가 단기간에 두 배 가까이 뛰었습니다. 물류 비용이 치솟고 인플레이션 우려가 시장을 짓누릅니다.'},
+  {e:'🏗️',t:'대규모 신도시 개발 발표',b:{부동산:'up',금융:'up',소비재:'up'},
+    body:'정부가 수도권 외곽에 초대형 신도시 건설 계획을 전격 발표했습니다. 건설·내수 경기에 대한 기대감이 한껏 부풀어 오르고 있습니다.'},
+  {e:'💸',t:'글로벌 금융위기 발생',b:{헬스케어:'up',통신:'up',금융:'down',부동산:'down',소비재:'down'},
+    body:'대형 투자은행의 연쇄 파산으로 신용시장이 얼어붙었습니다. 자금이 마르고 자산 가격이 동시다발적으로 흔들리고 있습니다.'},
+  {e:'🕊️',t:'역사적 세계 평화협정 체결',b:{소비재:'up',통신:'up',반도체:'up'},
+    body:'오랜 분쟁 지역에서 극적인 평화협정이 타결되었습니다. 교역 장벽이 낮아지고 소비 심리가 빠르게 회복되고 있습니다.'},
+  {e:'🌏',t:'신흥국 경제 대도약',b:{소비재:'up',반도체:'up',금융:'up'},
+    body:'거대 인구를 가진 신흥국들이 일제히 고성장 궤도에 올랐습니다. 새로운 중산층의 폭발적인 소비가 세계 경제를 끌어올립니다.'},
+  {e:'🌪️',t:'대륙 강타한 초대형 자연재해',b:{부동산:'up',헬스케어:'up',금융:'up',소비재:'down'},
+    body:'기록적인 태풍과 지진이 주요 도시를 덮쳤습니다. 막대한 피해 속에 복구·재건 수요가 빠르게 일어나고 있습니다.'},
+  {e:'📉',t:'전 세계 고물가·인플레이션',b:{부동산:'up',금융:'up',헬스케어:'up',통신:'down',소비재:'down'},
+    body:'물가가 수십 년 만에 가장 가파르게 오르고 있습니다. 화폐 가치 하락 속에 실물 자산으로 돈이 몰리고 있습니다.'},
+  {e:'🔋',t:'친환경 에너지 전환 가속',b:{반도체:'up',소비재:'up',금융:'up'},
+    body:'각국이 탄소중립 목표를 앞당기며 전기차·배터리·태양광 투자가 봇물처럼 쏟아집니다. 관련 산업이 미래 성장의 중심으로 떠올랐습니다.'},
+  {e:'🚀',t:'우주산업 골드러시 개막',b:{반도체:'up',통신:'up',금융:'up'},
+    body:'민간 우주 비행과 위성 인터넷 시대가 본격 열렸습니다. 우주 인프라를 둘러싼 거대 자본의 베팅이 시작되었습니다.'},
+  {e:'🦾',t:'자동화·로봇 혁명 도래',b:{반도체:'up',통신:'up',헬스케어:'up',소비재:'down'},
+    body:'공장과 물류창고에 휴머노이드 로봇이 빠르게 도입되고 있습니다. 생산성은 치솟지만 일자리 지형도 함께 흔들립니다.'},
+  {e:'🧬',t:'기적의 바이오 신약 출시',b:{헬스케어:'up',소비재:'up',금융:'up'},
+    body:'난치병을 정복할 혁신 신약이 임상에서 압도적 성과를 냈습니다. 제약·바이오 섹터로 투자금이 빨려 들어가고 있습니다.'},
+  {e:'🛰️',t:'차세대 통신 인프라 대확장',b:{통신:'up',반도체:'up',부동산:'up'},
+    body:'초고속 통신망이 전국·전 세계로 깔리기 시작했습니다. 연결되는 모든 것에서 새로운 사업 기회가 쏟아집니다.'},
+  {e:'🏦',t:'중앙은행 전격 금리 인하',b:{부동산:'up',금융:'up',소비재:'up'},
+    body:'경기 부양을 위해 기준금리가 큰 폭으로 내렸습니다. 값싼 돈이 시장에 풀리며 자산시장에 온기가 돕니다.'},
+  {e:'📈',t:'중앙은행 고강도 금리 인상',b:{금융:'up',헬스케어:'up',반도체:'up',부동산:'down',통신:'down',소비재:'down'},
+    body:'물가를 잡기 위해 기준금리가 가파르게 올랐습니다. 빚으로 굴러가던 자산들이 흔들리고, 현금의 가치가 다시 주목받습니다.'},
+  {e:'🌐',t:'강대국 간 무역전쟁 격화',b:{헬스케어:'up',부동산:'up',금융:'up',반도체:'down',소비재:'down'},
+    body:'주요국들이 서로에게 고율 관세를 매기며 보복을 주고받습니다. 글로벌 공급망이 재편되고 국경 안의 자산이 부각됩니다.'},
+  {e:'🎮',t:'메타버스·콘텐츠 산업 폭발',b:{통신:'up',소비재:'up',반도체:'up'},
+    body:'가상세계와 콘텐츠 플랫폼이 일상을 잠식하고 있습니다. 사람들의 시간과 지갑이 디지털 경험으로 빠르게 이동합니다.'},
+  {e:'🏥',t:'초고령 사회 본격 진입',b:{헬스케어:'up',부동산:'up',금융:'up'},
+    body:'인구 구조가 빠르게 늙어가며 의료·요양·연금 수요가 구조적으로 커지고 있습니다. 시니어 경제가 새로운 거인으로 떠오릅니다.'},
+];
+const WHEEL = [
+  {v:100,w:8,c:'#4a463c'},{v:1000,w:20,c:'#6b5a28'},{v:3000,w:22,c:'#8a6f2a'},{v:5000,w:20,c:'#a8852f'},
+  {v:10000,w:14,c:'#c79b33'},{v:30000,w:9,c:'#d4af37'},{v:100000,w:5,c:'#e6c64e'},{v:500000,w:2,c:'#f3e3a3'},
+];
+
+/* ============ STATE ============ */
+let S;
+function freshState(maxYears){
+  return {
+    year:1, maxYears, cash:10000, start:10000,
+    stocks: STOCK_DEFS.map(d=>({...d, price:100, hist:[100,100,100], shares:0})),
+    houses:[], locked:[], items:[],
+    filial:0, donation:0,
+    macro:null, schedule:{}, macroLen:5,
+    easterYear: maxYears>=20?20:Math.max(4,Math.ceil(maxYears*0.6)),
+    spun:false, easter:false, tutorialDone:false, firstSettle:true,
+    nwHist:[10000], selComp:null,
+    gain:{deposit:0,compound:0,stock:0,re:0,rent:0},
+    result:null,
+  };
+}
+const BENCH_RATE = 0.10; // 개선안 2/8: "안전하게 복리만 했다면" 기준 (연 10%)
+function benchAt(year){ return S.start*Math.pow(1+BENCH_RATE, year); }
+
+/* ============ SCREENS ============ */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+
+function startGame(maxYears){
+  S = freshState(maxYears);
+  let years, mlen;
+  if(maxYears<=10){ years=[2,5,8]; mlen=3; }      // 개선안 5: 첫 뉴스 2년차
+  else { years=[3,8,13,18,23,28]; mlen=5; }        // 개선안 5: 첫 뉴스 3년차
+  S.macroLen=mlen;
+  const pool=shuffle([...Array(EVENTS.length).keys()]);
+  years.forEach((y,i)=>S.schedule[y]=pool[i]);
+  document.getElementById('yrMax').textContent=maxYears;
+  document.getElementById('ending').classList.remove('secret');
+  show('game');
+  renderYear();
+}
+
+/* ============ VALUE ============ */
+function stockValue(){return S.stocks.reduce((a,s)=>a+s.shares*s.price,0);}
+function houseValue(){return S.houses.reduce((a,h)=>a+h.value,0);}
+function lockedValue(){return S.locked.reduce((a,l)=>a+l.value,0);}
+function netWorth(){return S.cash+stockValue()+houseValue()+lockedValue();}
+
+/* ============ RENDER ============ */
+function renderYear(){
+  document.getElementById('yrNum').textContent=S.year;
+  document.getElementById('progBar').style.width=((S.year-1)/S.maxYears*100)+'%';
+  updateHUD();
+  renderActions();
+  renderHoldings();
+  const tut = (S.year===1 && !S.tutorialDone);
+  document.getElementById('deedsBar').style.display = tut?'none':'flex';
+  document.getElementById('holdWrap').style.display = tut?'none':'block';
+  const mb=document.getElementById('macroBanner');
+  if(S.macro && !tut){
+    mb.classList.add('show');
+    document.getElementById('mbEmoji').textContent=S.macro.ev.e;
+    document.getElementById('mbTitle').textContent=S.macro.ev.t;
+    document.getElementById('mbSub').textContent='시장에 영향 중 · '+S.macro.left+'년 남음 · 어느 자산이 유리할지는 당신의 판단';
+  }else mb.classList.remove('show');
+  document.getElementById('easterBtn').classList.toggle('show', S.year===S.easterYear && !S.easter);
+}
+
+function updateHUD(){
+  document.getElementById('nwVal').textContent=fmt(netWorth());
+  document.getElementById('bdCash').textContent='¥'+fmt(S.cash);
+  document.getElementById('bdInvest').textContent='¥'+fmt(stockValue()+lockedValue());
+  document.getElementById('bdRE').textContent='¥'+fmt(houseValue());
+  document.getElementById('deedTot').textContent='¥'+fmt(S.filial+S.donation);
+}
+
+/* 개선안 4: tutorial-limited actions on turn 1, with term tooltips afterward */
+function renderActions(){
+  const el=document.getElementById('actions');
+  const tut=document.getElementById('tutorBar');
+  if(S.year===1 && !S.tutorialDone){
+    tut.style.display='block';
+    tut.innerHTML=`<b>첫 해엔 둘 중 하나만 골라보세요.</b> 안전하게 모을지, 과감히 투자할지.<br>
+      <small>💡 복리 = 이자가 다시 이자를 낳는 마법. 길게 묻을수록 강해집니다. (부동산·적금·상점은 다음 해부터 열려요)</small>`;
+    el.style.gridTemplateColumns='1fr 1fr';
+    el.innerHTML=`
+      <div class="act tut" onclick="tutorialSafe()"><div class="ic">🏦</div><div class="t">안전 예금</div><div class="d">현금 그대로 두면 매년 +4%</div></div>
+      <div class="act tut" onclick="openStocks()"><div class="ic">📈</div><div class="t">주식 투자</div><div class="d">고위험·고수익, 차트 보고 베팅</div></div>`;
+    return;
+  }
+  tut.style.display='none';
+  el.style.gridTemplateColumns='1fr 1fr';
+  el.innerHTML=`
+    <div class="act" onclick="openStocks()"><div class="ic">📈</div><div class="t">주식</div><div class="d">5종목 실시간 차트</div></div>
+    <div class="act" onclick="openHouses()"><div class="ic">🏠</div><div class="t">부동산</div><div class="d">월세 + 시세차익</div></div>
+    <div class="act" onclick="openCompound()"><div class="ic">🏦</div><div class="t">복리 적금</div><div class="d">이자가 이자를 낳음</div></div>
+    <div class="act" onclick="openShop()"><div class="ic">🛍️</div><div class="t">상점</div><div class="d">번 돈으로 누리기</div></div>`;
+}
+function tutorialSafe(){ toast('👍 현금을 그대로 두면 매년 4% 이자가 붙어요. "다음 해로"를 눌러보세요!','var(--gold-2)'); }
+
+function renderHoldings(){
+  const w=document.getElementById('holdWrap');let h='';
+  const held=S.stocks.map((s,i)=>({s,i})).filter(o=>o.s.shares>0);
+  if(held.length){
+    h+='<h4>보유 주식 · 여기서 바로 매도</h4>';
+    held.forEach(({s,i})=>{const val=s.shares*s.price;
+      h+=`<div class="hold"><div class="l clickable" onclick="openStocks();selStock(${i})"><span class="e">${s.emoji}</span><div><b>${s.name}</b><small>${s.sector} · ${s.shares.toFixed(1)}주 @¥${fmt(s.price)}</small></div></div><div class="v"><b class="num">¥${fmt(val)}</b><button class="btn danger sm" onclick="event.stopPropagation();sellStock(${i})">매도</button></div></div>`;});
+  }
+  if(S.houses.length){
+    h+='<h4 style="margin-top:12px">보유 부동산 · 여기서 바로 매도</h4>';
+    S.houses.forEach((ho,i)=>{
+      h+=`<div class="hold"><div class="l clickable" onclick="openHouses()"><span class="e">${ho.emoji}</span><div><b>${ho.name}</b><small>월세율 ${(ho.rent*100).toFixed(1)}% · 시세 ¥${fmt(ho.value)}</small></div></div><div class="v"><b class="num">¥${fmt(ho.value)}</b><button class="btn danger sm" onclick="event.stopPropagation();sellHouse(${i})">매도</button></div></div>`;});
+  }
+  if(S.locked.length){
+    h+='<h4 style="margin-top:12px">복리 적금 · 만기까지 자동</h4>';
+    S.locked.forEach(l=>{h+=`<div class="hold"><div class="l"><span class="e">🏦</span><div><b>${l.term}년 적금</b><small>이자 ${(l.rate*100)}% · 만기 ${l.left}년 남음</small></div></div><div class="v"><b class="num">¥${fmt(l.value)}</b></div></div>`;});
+  }
+  if(S.items.length){
+    h+='<h4 style="margin-top:12px">구매 자산</h4><div class="hold"><div class="l" style="flex-wrap:wrap;gap:6px">'+
+       S.items.map(k=>{const it=SHOP_DEFS.find(d=>d.key===k);return `<span style="font-size:22px">${it.emoji}</span>`;}).join('')+'</div></div>';
+  }
+  if(!h) h='<div class="empty">아직 보유 자산이 없습니다. 위에서 첫 투자를 시작하세요.</div>';
+  w.innerHTML=h;
+}
+
+/* ============ STOCK ============ */
+let pendingStock=null;
+function sparkPath(hist){
+  const w=100,h=40,n=hist.length;const mn=Math.min(...hist),mx=Math.max(...hist),rg=(mx-mn)||1;
+  return hist.map((v,i)=>`${i?'L':'M'}${(i/(n-1)*w).toFixed(1)},${(h-(v-mn)/rg*(h-4)-2).toFixed(1)}`).join(' ');
+}
+function openStocks(){pendingStock=null;renderStockList();document.getElementById('stockTrade').innerHTML='';openModal('stockModal');}
+function renderStockList(){
+  let h='';
+  S.stocks.forEach((s,i)=>{
+    const prev=s.hist[s.hist.length-2]||s.price;const ch=((s.price-prev)/prev*100);
+    const col=ch>=0?'up':'down';const sign=ch>=0?'▲':'▼';const stroke=ch>=0?'var(--up)':'var(--down)';
+    h+=`<div class="stockcard ${pendingStock===i?'sel':''}" onclick="selStock(${i})">
+      <div class="top"><div class="nm"><span class="e">${s.emoji}</span><div><b>${s.name}</b><small>${s.sector}${s.shares>0?' · 보유 '+s.shares.toFixed(1)+'주':''}</small></div></div>
+      <div class="pr"><div class="p num">¥${fmt(s.price)}</div><div class="c ${col} num">${sign}${Math.abs(ch).toFixed(1)}%</div></div></div>
+      <svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="${sparkPath(s.hist)}" fill="none" stroke="${stroke}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></div>`;
+  });
+  document.getElementById('stockList').innerHTML=h;
+}
+function selStock(i){
+  pendingStock=i;renderStockList();const s=S.stocks[i];let h='';
+  if(S.cash>0) h+=`<button class="btn" onclick="buyStock()">📈 ${s.name} 전액 매수 (¥${fmt(S.cash)})</button>`;
+  else h+=`<p style="font-family:var(--head);font-size:11px;color:var(--muted);text-align:center;padding:8px">매수할 현금이 없습니다.</p>`;
+  if(s.shares>0) h+=`<button class="btn danger" style="margin-top:8px" onclick="sellStock(${i})">전량 매도 (¥${fmt(s.shares*s.price)})</button>`;
+  document.getElementById('stockTrade').innerHTML=h;
+}
+function setStk(){}
+function buyStock(){
+  const s=S.stocks[pendingStock];const amt=S.cash;
+  if(amt<=0)return toast('매수할 현금이 없습니다');
+  s.shares+=amt/s.price;S.cash=0;
+  toast(`${s.emoji} ${s.name} ¥${fmt(amt)} 전액 매수`,'var(--up)');
+  updateHUD();renderHoldings();renderStockList();selStock(pendingStock);
+}
+function sellStock(i){
+  const s=S.stocks[i];const val=s.shares*s.price;if(val<=0)return;
+  S.cash+=val;s.shares=0;
+  toast(`${s.emoji} ${s.name} 전량 매도 +¥${fmt(val)}`,'var(--gold-2)');
+  updateHUD();renderHoldings();
+  if(document.getElementById('stockModal').classList.contains('show')){pendingStock=null;renderStockList();document.getElementById('stockTrade').innerHTML='';}
+}
+
+/* ============ HOUSE ============ */
+function openHouses(){renderHouseList();openModal('houseModal');}
+function renderHouseList(){
+  let h='';
+  if(S.houses.length){
+    h+='<h4 style="font-family:var(--pen);font-size:8px;color:var(--muted);margin:0 0 8px">보유 부동산 · 매도 가능</h4>';
+    S.houses.forEach((ho,i)=>{h+=`<div class="housecard"><div class="l"><span class="e">${ho.emoji}</span><div><b>${ho.name}</b><small>시세 ¥${fmt(ho.value)} · 월세 연 ¥${fmt(ho.value*ho.rent)}</small></div></div>
+      <button class="btn danger sm" onclick="sellHouse(${i})">매도</button></div>`;});
+    h+='<h4 style="font-family:var(--pen);font-size:8px;color:var(--muted);margin:16px 0 8px">매물</h4>';
+  }
+  HOUSE_DEFS.forEach((d,i)=>{const can=S.cash>=d.price;
+    h+=`<div class="housecard"><div class="l"><span class="e">${d.emoji}</span><div><b>${d.name}</b><small>월세 연 ${(d.rent*100).toFixed(1)}% · 매년 시세 변동</small></div></div>
+      <button class="btn ${can?'':'dark'} sm" ${can?'':'disabled'} onclick="buyHouse(${i})">¥${fmt(d.price)}</button></div>`;});
+  document.getElementById('houseList').innerHTML=h;
+}
+function buyHouse(i){const d=HOUSE_DEFS[i];if(S.cash<d.price)return toast('현금이 부족합니다');
+  S.cash-=d.price;S.houses.push({name:d.name,emoji:d.emoji,rent:d.rent,value:d.price});
+  toast(`${d.emoji} ${d.name} 매입!`,'var(--gold-2)');updateHUD();renderHoldings();renderHouseList();}
+function sellHouse(i){const ho=S.houses[i];S.cash+=ho.value;
+  toast(`${ho.emoji} ${ho.name} 매도 +¥${fmt(ho.value)}`,'var(--gold-2)');
+  S.houses.splice(i,1);updateHUD();renderHoldings();
+  if(document.getElementById('houseModal').classList.contains('show'))renderHouseList();}
+
+/* ============ COMPOUND ============ */
+function openCompound(){S.selComp=null;document.querySelectorAll('#compModal .copt').forEach(c=>c.classList.remove('sel'));document.getElementById('compBtn').textContent=`보유 현금 ¥${fmt(S.cash)} 전액 가입 ▶`;openModal('compModal');}
+function selComp(el,term,rate){document.querySelectorAll('#compModal .copt').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');S.selComp={term,rate};}
+function setComp(){}
+function doCompound(){
+  if(!S.selComp)return toast('약정 기간을 선택하세요');
+  const amt=S.cash;
+  if(amt<=0)return toast('예치할 현금이 없습니다');
+  if(S.year+S.selComp.term>S.maxYears+1)return toast('약정 기간이 게임 종료를 넘습니다');
+  S.cash=0;S.locked.push({term:S.selComp.term,rate:S.selComp.rate,left:S.selComp.term,value:amt});
+  toast(`🏦 ${S.selComp.term}년 ${(S.selComp.rate*100)}% 적금 ¥${fmt(amt)} 전액 예치`,'var(--gold-2)');
+  updateHUD();renderHoldings();closeModal('compModal');
+}
+
+/* ============ SHOP ============ */
+function openShop(){renderShop();openModal('shopModal');}
+function renderShop(){
+  let h='';
+  SHOP_DEFS.forEach((d,i)=>{const owned=S.items.includes(d.key);const can=S.cash>=d.price;
+    h+=`<div class="housecard"><div class="l"><span class="e">${d.emoji}</span><div><b>${d.name}</b><small>${owned?'✓ 보유 중':'¥'+fmt(d.price)}</small></div></div>
+      ${owned?'<span style="color:var(--up-d);font-family:var(--head);font-size:11px">✓ 소장 중</span>':`<button class="btn ${can?'':'dark'} sm" ${can?'':'disabled'} onclick="buyItem(${i})">구매</button>`}</div>`;});
+  document.getElementById('shopList').innerHTML=h;
+}
+function buyItem(i){const d=SHOP_DEFS[i];if(S.cash<d.price)return toast('현금이 부족합니다');
+  S.cash-=d.price;S.items.push(d.key);toast(`${d.emoji} ${d.name} 구매!`,'var(--gold-2)');
+  updateHUD();renderHoldings();renderShop();}
+
+/* ============ GIVE ============ */
+let giveKind='filial';
+function openGive(kind){giveKind=kind;
+  document.getElementById('giveTitle').textContent=kind==='filial'?'💝 효도하기':'🤲 기부하기';
+  document.getElementById('giveHint').textContent=kind==='filial'?'부모님께 마음을 전하세요. 턴을 소모하지 않습니다.':'세상에 온기를 더하세요. 턴을 소모하지 않습니다.';
+  document.getElementById('giveAmt').value='';openModal('giveModal');}
+function setGive(v){document.getElementById('giveAmt').value=v;}
+function doGive(){
+  const amt=+document.getElementById('giveAmt').value;
+  if(!amt||amt<=0)return toast('금액을 입력하세요');
+  if(amt>S.cash)return toast('현금이 부족합니다');
+  S.cash-=amt;if(giveKind==='filial')S.filial+=amt;else S.donation+=amt;
+  toast(giveKind==='filial'?`💝 효도 ¥${fmt(amt)} · 마음이 따뜻해집니다`:`🤲 기부 ¥${fmt(amt)} · 세상이 밝아집니다`,'#ff9ec3');
+  updateHUD();closeModal('giveModal');}
+
+/* ============ MODALS / CTA ============ */
+function openModal(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+function openCalc(){ window.open(CALC_URL,'_blank','noopener'); }      /* 개선안 2: 상시 계산기 */
+
+/* ============ NEWS ============ */
+function showNews(evIdx){
+  const ev=EVENTS[evIdx];
+  document.getElementById('newsPhoto').textContent=ev.e;
+  document.getElementById('newsTitle').textContent=ev.t;
+  document.getElementById('newsBody').innerHTML=ev.body+`<span class="src">— 류난 경제신문 · 향후 ${S.macroLen}년간 시장에 영향을 미칠 것으로 보입니다.</span>`;
+  openModal('newsModal');
+}
+function closeNews(){closeModal('newsModal');}
+
+/* ============ EASTER ============ */
+function triggerEaster(){
+  if(S.easter)return;S.easter=true;
+  document.getElementById('easterBtn').classList.remove('show');
+  const e=document.getElementById('easter');
+  e.innerHTML='<div class="msg">정관영을 찾았습니다…</div><div class="shadow">🚶</div>';
+  const sh=e.querySelector('.shadow');const bag=document.createElement('span');bag.textContent='🗑️';bag.style.fontSize='34px';sh.appendChild(bag);
+  e.classList.add('show');setTimeout(()=>{e.classList.remove('show');e.innerHTML='';},4600);
+}
+
+/* ============ MARKET ENGINE ============ */
+function sectorReturn(sector,isHouse){
+  const m=S.macro;const dir=(m&&m.ev.b[sector])?m.ev.b[sector]:null;
+  if(dir && Math.random()<0.5){
+    if(dir==='up')   return isHouse?rnd(0.06,0.26):rnd(0.08,0.46);
+    else             return isHouse?rnd(-0.20,-0.04):rnd(-0.40,-0.06);
+  }
+  return isHouse?rnd(-0.12,0.18):rnd(-0.28,0.40);
+}
+
+/* ============ ADVANCE YEAR ============ */
+function advanceYear(){ proceedAdvance(S.year+1); }
+function proceedAdvance(nextYear){
+  const before=netWorth();
+  const lines=[];
+
+  let stkDelta=0;
+  S.stocks.forEach(s=>{const r=sectorReturn(s.sector,false);const old=s.price;
+    s.price=Math.max(5,s.price*(1+r));s.hist.push(s.price);if(s.hist.length>12)s.hist.shift();
+    if(s.shares>0) stkDelta+=s.shares*(s.price-old);});
+  if(Math.abs(stkDelta)>0.5){lines.push({src:'📈 주식 평가손익',val:stkDelta});S.gain.stock+=stkDelta;}
+
+  let rent=0,reDelta=0;
+  S.houses.forEach(h=>{rent+=h.value*h.rent;const r=sectorReturn('부동산',true);const old=h.value;h.value=Math.max(1000,h.value*(1+r));reDelta+=h.value-old;});
+  if(rent>0.5){S.cash+=rent;lines.push({src:'🏠 월세 수입',val:rent});S.gain.rent+=rent;}
+  if(Math.abs(reDelta)>0.5){lines.push({src:'🏡 부동산 시세',val:reDelta});S.gain.re+=reDelta;}
+
+  let lockInt=0;
+  S.locked.forEach(l=>{const b2=l.value;l.value*=(1+l.rate);lockInt+=l.value-b2;l.left--;});
+  if(lockInt>0.5){lines.push({src:'🏦 복리 이자',val:lockInt});S.gain.compound+=lockInt;}
+  const matured=S.locked.filter(l=>l.left<=0);
+  matured.forEach(l=>{S.cash+=l.value;lines.push({src:`🏦 ${l.term}년 적금 만기`,val:0,note:'¥'+fmt(l.value)+' 현금화'});});
+  S.locked=S.locked.filter(l=>l.left>0);
+
+  const idle=S.cash*0.04;
+  if(idle>0.5){S.cash+=idle;lines.push({src:'🏛️ 예금 이자 4%',val:idle});S.gain.deposit+=idle;}
+
+  const after=netWorth();
+  if(S.macro){S.macro.left--;if(S.macro.left<=0)S.macro=null;}
+  if(S.year===1) S.tutorialDone=true;
+
+  const completed=S.year;
+  const step=()=>{
+    S.nwHist.push(after);
+    S.year=nextYear;
+    if(S.year>S.maxYears){gotoRoulette();return;}
+    if(S.schedule[S.year]!==undefined){
+      S.macro={ev:EVENTS[S.schedule[S.year]],left:S.macroLen};
+      renderYear();showNews(S.schedule[S.year]);
+    }else renderYear();
+  };
+
+  // 개선안 6: full settlement only on milestones (every 5 / first / last); else quick toast
+  const isFull = (completed%5===0) || completed===1 || completed===S.maxYears;
+  if(isFull){
+    if(completed%5===0 || completed===S.maxYears){               // 개선안 2: compound benchmark every 5 turns
+      const bench=benchAt(completed);
+      lines.push({src:'💡 복리만 했다면',note:'¥'+fmt(bench),hl:true});
+    }
+    const first=S.firstSettle;S.firstSettle=false;
+    runSettle(completed,before,after,lines,step,first);
+  }else{
+    const diff=after-before;
+    const top=lines.filter(l=>l.val).sort((a,b)=>Math.abs(b.val)-Math.abs(a.val))[0];
+    const src=top?top.src.replace(/^[^ ]+ /,''):'자산 운용';
+    toast(`📅 ${completed}년차 · ${src} ${diff>=0?'+':'−'}¥${fmt(Math.abs(diff))}`, diff>=0?'var(--up)':'var(--down)');
+    step();
+  }
+}
+
+/* ============ SETTLEMENT (개선안 6: faster) ============ */
+let settleTimers=[],settleDone=null,settleFinished=false;
+function runSettle(year,before,after,lines,done,first){
+  settleDone=done;settleFinished=false;settleTimers=[];
+  const ov=document.getElementById('settle');
+  document.getElementById('seYear').textContent = first?('YEAR '+year+' · 첫 결산 ✨'):('YEAR '+year+' 결산');
+  document.getElementById('seLines').innerHTML='';
+  document.getElementById('seDelta').textContent='';
+  document.getElementById('seChart').style.display='none';
+  document.getElementById('seCont').style.display='none';
+  document.getElementById('seTap').style.display='block';
+  ov.classList.add('show');
+  if(first||(after-before)!==0) flash(after>=before);
+
+  const dur=first?900:600, t0=performance.now();
+  function roll(t){ if(settleFinished)return;
+    const k=clamp((t-t0)/dur,0,1);const ease=1-Math.pow(1-k,3);
+    document.getElementById('seRoll').textContent='¥'+fmt(before+(after-before)*ease);
+    if(k<1)requestAnimationFrame(roll);else revealLines();}
+  requestAnimationFrame(roll);
+
+  function revealLines(){ if(settleFinished)return;
+    const diff=after-before;const dEl=document.getElementById('seDelta');
+    dEl.textContent=(diff>=0?'▲ +¥':'▼ −¥')+fmt(Math.abs(diff))+' · '+(diff>=0?'순자산이 늘었습니다':'순자산이 줄었습니다');
+    dEl.className='delta num '+(diff>=0?'up':'down')+(first?' big':'');
+    const box=document.getElementById('seLines');
+    lines.forEach((ln,i)=>{const tm=setTimeout(()=>{
+      const d=document.createElement('div');d.className='sline in'+(ln.hl?' hl':'');
+      const v=ln.note?`<b ${ln.hl?'class="goldnum"':''}>${ln.note}</b>`:`<b class="${ln.val>=0?'up':'down'} num">${ln.val>=0?'+':'−'}¥${fmt(Math.abs(ln.val))}</b>`;
+      d.innerHTML=`<span class="src">${ln.src}</span>${v}`;box.appendChild(d);
+    },150+i*140);settleTimers.push(tm);});
+    const endTm=setTimeout(showChart,150+lines.length*140+200);settleTimers.push(endTm);
+  }
+  function showChart(){ if(settleFinished)return;
+    drawNwChart('seChart',[...S.nwHist,after]);
+    document.getElementById('seChart').style.display='block';
+    document.getElementById('seTap').style.display='none';
+    document.getElementById('seCont').style.display='block';}
+  ov.onclick=(e)=>{ if(e.target.id==='seCont')return; if(!settleFinished) ff(); };
+  function ff(){ settleFinished=true;settleTimers.forEach(clearTimeout);
+    document.getElementById('seRoll').textContent='¥'+fmt(after);
+    const diff=after-before;const dEl=document.getElementById('seDelta');
+    dEl.textContent=(diff>=0?'▲ +¥':'▼ −¥')+fmt(Math.abs(diff));dEl.className='delta num '+(diff>=0?'up':'down');
+    const box=document.getElementById('seLines');box.innerHTML='';
+    lines.forEach(ln=>{const d=document.createElement('div');d.className='sline in'+(ln.hl?' hl':'');
+      const v=ln.note?`<b ${ln.hl?'class="goldnum"':''}>${ln.note}</b>`:`<b class="${ln.val>=0?'up':'down'} num">${ln.val>=0?'+':'−'}¥${fmt(Math.abs(ln.val))}</b>`;
+      d.innerHTML=`<span class="src">${ln.src}</span>${v}`;box.appendChild(d);});
+    drawNwChart('seChart',[...S.nwHist,after]);
+    document.getElementById('seChart').style.display='block';
+    document.getElementById('seTap').style.display='none';
+    document.getElementById('seCont').style.display='block';}
+}
+function finishSettle(){
+  const ov=document.getElementById('settle');ov.classList.remove('show');ov.onclick=null;
+  settleFinished=true;settleTimers.forEach(clearTimeout);
+  if(settleDone){const d=settleDone;settleDone=null;d();}
+}
+function flash(up){ const f=document.getElementById('seFlash');if(!f)return;
+  f.style.background=up?'rgba(63,165,74,.35)':'rgba(224,80,58,.35)';
+  f.classList.remove('go');void f.offsetWidth;f.classList.add('go'); }
+
+function drawNwChart(id,hist){
+  const svg=document.getElementById(id);const w=360,h=90;
+  const mn=Math.min(...hist),mx=Math.max(...hist),rg=(mx-mn)||1;
+  const pts=hist.map((v,i)=>[(i/(hist.length-1))*w,(h-6)-(v-mn)/rg*(h-16)]);
+  const line=pts.map((p,i)=>`${i?'L':'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const area=line+` L${w},${h} L0,${h} Z`;
+  svg.innerHTML=`<defs><linearGradient id="g_${id}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="rgba(255,218,107,.35)"/><stop offset="1" stop-color="rgba(255,218,107,0)"/></linearGradient></defs>
+    <path d="${area}" fill="url(#g_${id})"/>
+    <path d="${line}" fill="none" stroke="var(--gold-2)" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="${pts[pts.length-1][0].toFixed(1)}" cy="${pts[pts.length-1][1].toFixed(1)}" r="3.5" fill="var(--gold-2)"/>
+    <text x="4" y="13" fill="#d8c9ef" font-size="11" font-family="Galmuri11,monospace">순자산 추이</text>`;
+}
+
+/* ============ ROULETTE ============ */
+function gotoRoulette(){buildWheel();document.getElementById('spinBtn').disabled=false;document.getElementById('spinBtn').textContent='룰렛 돌리기 🎡';show('roulette');}
+function buildWheel(){
+  const svg=document.getElementById('wheel');const n=WHEEL.length;const seg=360/n;let h='';
+  WHEEL.forEach((w,i)=>{const a0=(i*seg-90)*Math.PI/180,a1=((i+1)*seg-90)*Math.PI/180;
+    const x0=100+95*Math.cos(a0),y0=100+95*Math.sin(a0),x1=100+95*Math.cos(a1),y1=100+95*Math.sin(a1);
+    h+=`<path d="M100,100 L${x0.toFixed(1)},${y0.toFixed(1)} A95,95 0 0,1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${w.c}" stroke="rgba(0,0,0,.4)" stroke-width=".7"/>`;
+    const am=(i*seg+seg/2-90)*Math.PI/180,tx=100+62*Math.cos(am),ty=100+62*Math.sin(am);
+    const lab=w.v>=1000?(w.v/1000)+'k':w.v;
+    h+=`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#1a1407" font-size="11" font-weight="900" font-family="Galmuri11,monospace" text-anchor="middle" dominant-baseline="middle" transform="rotate(${i*seg+seg/2} ${tx.toFixed(1)} ${ty.toFixed(1)})">¥${lab}</text>`;});
+  svg.innerHTML=h;svg.style.transform='rotate(0deg)';
+}
+function spinWheel(){
+  if(S.spun)return;S.spun=true;
+  document.getElementById('spinBtn').disabled=true;document.getElementById('spinBtn').textContent='회전 중…';
+  const total=WHEEL.reduce((a,w)=>a+w.w,0);let r=Math.random()*total,idx=0;
+  for(let i=0;i<WHEEL.length;i++){r-=WHEEL[i].w;if(r<=0){idx=i;break;}}
+  const seg=360/WHEEL.length;const target=360*6+(360-(idx*seg+seg/2));
+  document.getElementById('wheel').style.transform=`rotate(${target}deg)`;
+  setTimeout(()=>{const prize=WHEEL[idx].v;S.cash+=prize;
+    toast(`🎉 룰렛 당첨 +¥${fmt(prize)}!`,'var(--gold-2)');
+    setTimeout(()=>endGame(prize),1200);},5300);
+}
+
+/* ============ RANK TIERS (LoL: 아이언~챌린저) ============ */
+const TIERS=[
+  {name:'아이언',     en:'IRON',       emoji:'🪨', color:'#8a8076', tag:'생존',   narr:'시장의 매서운 첫 맛을 봤습니다. 다음 판엔 분명 더 오를 거예요.'},
+  {name:'브론즈',     en:'BRONZE',     emoji:'🥉', color:'#c07b3c', tag:'입문',   narr:'기초를 다졌습니다. 복리의 계단에 막 올라섰어요.'},
+  {name:'실버',       en:'SILVER',     emoji:'⚪', color:'#b4bdc6', tag:'평균',   narr:'평타는 쳤습니다. 꾸준함이 보이기 시작합니다.'},
+  {name:'골드',       en:'GOLD',       emoji:'🥇', color:'#ecc13d', tag:'중상위', narr:'안정적인 중상위권. 자산이 스스로 일하기 시작했습니다.'},
+  {name:'플래티넘',   en:'PLATINUM',   emoji:'💠', color:'#46c7ba', tag:'상위권', narr:'상위권 투자자. 위기와 기회를 가려보는 눈이 생겼군요.'},
+  {name:'에메랄드',   en:'EMERALD',    emoji:'💚', color:'#3fc06f', tag:'엘리트', narr:'시장을 읽는 감각이 빛납니다. 소수만 오르는 구간입니다.'},
+  {name:'다이아몬드', en:'DIAMOND',    emoji:'💎', color:'#5ab2f6', tag:'최상위', narr:'최상위 운용. 돈이 돈을 부르는 단계를 넘어섰습니다.'},
+  {name:'마스터',     en:'MASTER',     emoji:'🔮', color:'#b46cf0', tag:'지배자', narr:'시장의 지배자. 호황도 불황도 당신의 무기였습니다.', nodiv:true},
+  {name:'그랜드마스터',en:'GRANDMASTER',emoji:'👑', color:'#e0533f', tag:'거물',   narr:'극소수의 영역. 류난은행이 모셔가고 싶은 큰손입니다.', nodiv:true},
+  {name:'챌린저',     en:'CHALLENGER', emoji:'🏆', color:'#ffd86b', tag:'전설',   narr:'정점. ¥10,000을 전설로 바꾼 살아있는 신화입니다.', nodiv:true},
+];
+const CUT={
+  10:[12000,18000,27000,40000,60000,90000,140000,250000,450000],
+  30:[30000,70000,130000,250000,450000,750000,1200000,2000000,3500000],
+};
+function tierOf(final,maxY){
+  const cuts = maxY<=10?CUT[10]:CUT[30];
+  let idx=cuts.findIndex(c=>final<c); if(idx<0) idx=TIERS.length-1;
+  const t=TIERS[idx];
+  let div='';
+  if(!t.nodiv){
+    const lo=idx===0?0:cuts[idx-1], hi=cuts[idx];
+    const p=clamp((final-lo)/(hi-lo),0,0.999);
+    div=[' IV',' III',' II',' I'][Math.floor(p*4)];
+  }
+  return {...t, div, idx, cuts};
+}
+
+/* ============ ENDING ============ */
+function endGame(prize){
+  const final=netWorth();
+  const secret=S.filial>0 && S.donation>0 && (S.filial+S.donation)>=10000;
+  const homeless=final<=1000;
+  const bench=benchAt(S.maxYears);
+  const t=tierOf(final,S.maxYears);
+
+  let badge=t.emoji, narr=t.narr;
+  if(homeless){ badge='🏚️'; narr='긴 항해 끝, 수중에 남은 건 동전 몇 닢뿐. 다리 밑에서 식은 컵라면을 후후 불며 "조금만 더 신중했더라면…" 하고 별을 올려다봅니다. 다시 도전하면 분명 오릅니다.'; }
+  if(secret){ document.getElementById('ending').classList.add('secret'); }
+  else document.getElementById('ending').classList.remove('secret');
+
+  const titleStr=`${t.name}${t.div}`;
+  const eb=document.getElementById('endBadge');eb.textContent=badge;
+  const et=document.getElementById('endTitle');et.textContent=titleStr;et.style.color=t.color;
+  document.getElementById('endGrade').textContent=`${t.en}${t.div} · ${t.tag} TIER`;
+  document.getElementById('endNarr').innerHTML=(secret?`<span class="secretrib">✨ 시크릿 · 성인(聖人) — 효도와 기부를 모두 실천했습니다</span>`:'')+narr;
+
+  // 다음 티어까지 (재도전 유도)
+  const etr=document.getElementById('endTier');
+  if(t.idx<TIERS.length-1){const nextCut=t.cuts[t.idx];const nt=TIERS[t.idx+1];
+    etr.innerHTML=`다음 티어 <b style="color:${nt.color}">${nt.emoji} ${nt.name}</b> 까지 <b class="num">¥${fmt(Math.max(0,nextCut-final))}</b>`;}
+  else etr.innerHTML='🏆 최고 티어 달성 — 더 오를 곳이 없습니다.';
+
+  document.getElementById('endVal').textContent=fmt(final);
+  const mult=final/10000;
+  document.getElementById('endCmp').textContent=`시작 ¥10,000 → ${mult.toFixed(1)}배 · ${S.maxYears}년 내내 ${BENCH_RATE*100}% 복리만 했다면 ¥${fmt(bench)}`;
+
+  const safe=S.gain.deposit+S.gain.compound;
+  const agg=S.gain.stock+S.gain.re+S.gain.rent;
+  let lesson;
+  if(S.gain.compound>0 && S.gain.compound>=S.gain.stock) lesson='길게 묻어둔 복리가, 시장의 출렁임과 상관없이 가장 꾸준히 불어났습니다.';
+  else if(agg>safe) lesson='과감한 투자가 빛났습니다. 다만 복리는 같은 성장을 더 적은 위험으로 만들어 냅니다.';
+  else lesson='꾸준한 예금·복리가 승리했습니다. 시간은 복리의 가장 강력한 무기입니다.';
+  document.getElementById('endLearn').innerHTML=
+    `🛡️ 안전(예금·적금)으로 <b>+¥${fmt(safe)}</b> · ⚔️ 투자(주식·부동산)로 <b>+¥${fmt(agg)}</b><br><span class="lesson">💡 ${lesson}</span>`;
+
+  const yard=document.getElementById('endYard');const emojis=[];
+  S.items.forEach(k=>{const it=SHOP_DEFS.find(d=>d.key===k);if(it)emojis.push(it.emoji);});
+  S.houses.forEach(h=>emojis.push(h.emoji));
+  yard.innerHTML=emojis.length?emojis.map(e=>`<span class="it">${e}</span>`).join(''):'<span class="none">아무것도 누리지 못한 채, 통장만 남았습니다.</span>';
+
+  S.result={badge,title:titleStr,grade:t.en+t.div,final,mult,color:t.color,tag:t.tag,secret};
+  show('ending');
+}
+
+/* ============ SHARE CARD (개선안 7) ============ */
+function shareText(){const r=S.result||{};return `나의 류난은행 ${S.maxYears}년 랭크: ${r.title}! 최종 자산 ¥${fmt(r.final||0)} (${(r.mult||0).toFixed(1)}배) 💰 당신의 티어는? #류난은행 #복리챌린지`;}
+function makeShareCard(){
+  const r=S.result||{badge:'🏆',title:'결산',final:netWorth(),mult:1};
+  const W=1080,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  // bg
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#241a3e');g.addColorStop(1,'#3a2a5c');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#1b1330';x.fillRect(0,H-150,W,150);
+  // frame
+  x.strokeStyle='#ffcb3d';x.lineWidth=10;x.strokeRect(34,34,W-68,H-68);
+  const cx=W/2;x.textAlign='center';
+  x.fillStyle='#ffda6b';x.font='bold 40px sans-serif';x.fillText('六男銀行 · LIUNAN BANK',cx,120);
+  x.font='180px serif';x.fillText(r.badge,cx,330);
+  x.fillStyle='#9a8fb0';x.font='bold 34px sans-serif';x.fillText('RANK · '+(r.grade||''),cx,390);
+  x.fillStyle=r.color||'#f6ecd2';x.font='bold 76px sans-serif';x.fillText(r.title,cx,470);
+  x.fillStyle='#ffda6b';x.font='bold 120px sans-serif';x.fillText('¥'+fmt(r.final),cx,630);
+  x.fillStyle='#cdbfe0';x.font='38px sans-serif';x.fillText(`시작 ¥10,000  →  ${r.mult.toFixed(1)}배 (${S.maxYears}년)`,cx,700);
+  // collection row
+  const em=[];S.items.forEach(k=>{const it=SHOP_DEFS.find(d=>d.key===k);if(it)em.push(it.emoji);});S.houses.forEach(h=>em.push(h.emoji));
+  x.font='90px serif';x.fillText(em.slice(0,7).join(' ')||'💸',cx,830);
+  x.fillStyle='#ffcb3d';x.font='bold 38px sans-serif';x.fillText('#류난은행  #복리챌린지',cx,H-60);
+  return c;
+}
+function shareResult(){
+  const c=makeShareCard();
+  c.toBlob(async(blob)=>{
+    if(!blob)return;
+    const file=new File([blob],'liunan-bank.png',{type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file],title:'류난은행',text:shareText()}); return; }catch(e){}
+    }
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='liunan-bank.png';a.click();
+    toast('📷 결과 카드를 저장했어요! SNS에 자랑해보세요','var(--gold-2)');
+  },'image/png');
+}
+
+/* ============ TOAST ============ */
+function toast(msg,color){
+  const wrap=document.getElementById('toast');const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  if(color)t.style.color=color;wrap.appendChild(t);setTimeout(()=>t.remove(),2500);
+}
+
+</script>
+</body>
+</html>
